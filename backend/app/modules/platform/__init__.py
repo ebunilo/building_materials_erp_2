@@ -1,5 +1,4 @@
-"""
-Platform module — cross-cutting platform services.
+"""Platform module — cross-cutting platform services.
 
 Contains:
 - Outbox event processing

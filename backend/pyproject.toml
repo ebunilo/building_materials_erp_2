@@ -4,7 +4,7 @@ build-backend = "setuptools.backends.legacy:build"
 
 [tool.ruff]
 target-version = "py312"
-line-length = 100
+line-length = 120
 src = ["app", "tests"]
 extend-exclude = ["migrations"]
 
@@ -38,7 +38,7 @@ ignore = [
 known-first-party = ["app"]
 
 [tool.black]
-line-length = 100
+line-length = 120
 target-version = ["py312"]
 extend-exclude = "migrations"
 
@@ -62,10 +62,8 @@ log_cli_level = "INFO"
 source = ["app"]
 omit = [
     "app/modules/*/tests/*",
-    "app/modules/*/__init__.py",
     "app/modules/*/tasks.py",
     "app/__init__.py",
-    "app/modules/__init__.py",
     "migrations/*",
 ]
 

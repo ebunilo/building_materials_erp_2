@@ -20,8 +20,8 @@ from app.core.config import settings
 from app.core.database import Base  # noqa: F401 — imports Base
 
 # Import all models so Alembic autogenerate can detect them
-# Add new modules here as they are implemented
-# from app.modules.identity.models import *  # noqa: F401, F403
+from app.modules.identity.models import Permission, Role, RolePermission, User, UserRole  # noqa: F401
+from app.modules.platform.models import AuditLog, OutboxEvent  # noqa: F401
 
 config = context.config
 
