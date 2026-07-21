@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "ANN", # flake8-annotations (enforce type hints)
+    "S",   # flake8-bandit
+    "BLE", # flake8-blind-except
+    "RUF", # Ruff-specific rules
+]
+ignore = [
+    "ANN101",  # Missing type for `self`
+    "ANN102",  # Missing type for `cls`
+    "ANN204",  # Missing return type for __init__
+    "S101",    # Allow assert in tests
+    "UP017",   # Use datetime.UTC — keep timezone.utc for Python 3.10/3.11 compat
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ANN", "S", "BLE"]
+"migrations/**/*.py" = ["ANN", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = "migrations"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = false
+exclude = ["migrations/", "tests/"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing --cov-fail-under=70"
+log_cli = true
+log_cli_level = "INFO"
+
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "app/modules/*/tests/*",
+    "app/modules/*/__init__.py",
+    "app/modules/*/tasks.py",
+    "app/__init__.py",
+    "app/modules/__init__.py",
+    "migrations/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+[tool.bandit]
+skips = ["B101"]
+exclude_dirs = ["tests", "migrations"]
