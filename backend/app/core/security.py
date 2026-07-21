@@ -76,11 +76,12 @@ def create_refresh_token(user_id: uuid.UUID) -> str:
 def decode_token(token: str) -> dict[str, object]:
     """Decode and validate a JWT. Raises HTTPException on failure."""
     try:
-        return jwt.decode(  # type: ignore[return-value]
+        decoded: dict[str, object] = jwt.decode(  # type: ignore[assignment]
             token,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
         )
+        return decoded
     except jwt.ExpiredSignatureError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

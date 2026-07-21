@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str
 
     # API
-    API_HOST: str = "0.0.0.0"  # noqa: S104
+    API_HOST: str = "0.0.0.0"  # noqa: S104  # nosec B104
     API_PORT: int = 8000
     API_PREFIX: str = "/api/v1"
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
@@ -74,7 +74,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    return Settings()
 
 
 settings: Settings = get_settings()

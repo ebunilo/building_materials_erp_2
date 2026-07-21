@@ -7,7 +7,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
-@shared_task(bind=True, name="app.modules.platform.tasks.process_outbox_events")
+@shared_task(bind=True, name="app.modules.platform.tasks.process_outbox_events")  # type: ignore[misc]
 def process_outbox_events(self: Task) -> None:
     """
     Poll the outbox_events table for unpublished events and dispatch them.

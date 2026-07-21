@@ -14,7 +14,7 @@ async def get_redis() -> Redis:
     """Return the shared async Redis client, creating it on first call."""
     global _redis_client
     if _redis_client is None:
-        _redis_client = from_url(
+        _redis_client = from_url(  # type: ignore[no-untyped-call]
             settings.REDIS_URL,
             encoding="utf-8",
             decode_responses=True,
