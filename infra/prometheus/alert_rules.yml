@@ -1,0 +1,49 @@
+groups:
+  - name: erp_api
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(erp_http_requests_total{status_code=~"5.."}[5m])) /
+          sum(rate(erp_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ERP API 5xx error rate > 5%"
+          description: "The API 5xx error rate has exceeded 5% for 2 minutes."
+
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(erp_http_request_duration_seconds_bucket[5m])) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ERP API p95 latency > 1.5s"
+          description: "The p95 API latency is {{ $value }}s."
+
+  - name: infrastructure
+    rules:
+      - alert: PostgresDown
+        expr: up{job="postgres_exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is unreachable"
+
+      - alert: RedisDown
+        expr: up{job="redis_exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is unreachable"
+
+      - alert: DiskSpaceHigh
+        expr: 1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage > 85%"
