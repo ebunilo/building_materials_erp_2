@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -16,6 +17,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import engine
 from app.core.logging import configure_logging, get_logger
+from app.shared.exceptions import ERPException, erp_exception_handler, http_exception_handler
 
 logger = get_logger(__name__)
 
@@ -53,6 +55,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # Application factory
 # ---------------------------------------------------------------------------
 def create_app() -> FastAPI:
+    from fastapi import HTTPException
+
     application = FastAPI(
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
@@ -61,6 +65,22 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if settings.DEBUG else None,
         lifespan=lifespan,
     )
+
+    # Exception handlers
+    application.add_exception_handler(ERPException, erp_exception_handler)  # type: ignore[arg-type]
+    application.add_exception_handler(HTTPException, http_exception_handler)  # type: ignore[arg-type]
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "code": "VALIDATION_ERROR",
+                "message": "Request validation failed.",
+                "details": exc.errors(),
+                "request_id": getattr(request.state, "request_id", None),
+            },
+        )
 
     # CORS
     application.add_middleware(
@@ -112,9 +132,7 @@ def create_app() -> FastAPI:
         # Prometheus instrumentation
         if settings.PROMETHEUS_ENABLED:
             endpoint = request.url.path
-            REQUEST_COUNT.labels(
-                method=request.method, endpoint=endpoint, status_code=response.status_code
-            ).inc()
+            REQUEST_COUNT.labels(method=request.method, endpoint=endpoint, status_code=response.status_code).inc()
             REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(duration)
 
         logger.info(
